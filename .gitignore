@@ -11,9 +11,7 @@ myenv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Models
-*.pkl
-*.joblib
+
 
 # Data (optional)
 *.csv
