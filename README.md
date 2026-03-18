@@ -1,293 +1,155 @@
-#❤️ Heart Disease Prediction using Machine Learning
+# CardioScan: Heart Disease Prediction using Machine Learning
 
----
-
-## 📌 Project Overview
+[![Python Requirements](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![Flask](https://img.shields.io/badge/Flask-Web%20App-lightgrey?logo=flask)](https://flask.palletsprojects.com/)
+[![Render](https://img.shields.io/badge/Deploy-Render-black?logo=render)](https://render.com/)
 
 Heart disease is one of the leading causes of death worldwide. Early detection can significantly reduce health risks and improve patient outcomes.
 
-This project builds a **Machine Learning-based prediction system** that determines whether a person is likely to have heart disease based on various medical attributes.
-
-The system uses a **Logistic Regression model** trained on a medical dataset and provides predictions through an **interactive Streamlit web application**.
-
-This repository demonstrates a **complete end-to-end Machine Learning workflow**, including:
-
-* Data preprocessing
-* Model training
-* Model evaluation
-* Model serialization
-* Prediction system
-* Interactive web application
+This project provides a **Machine Learning-based prediction system** that determines whether a patient is likely to have heart disease based on 13 clinical attributes. It includes a trained Logistic Regression model and a professional, responsive **Flask web application** for real-time inference.
 
 ---
 
-# 🧠 Machine Learning Model
+## 📌 Features
 
-The model used in this project is:
-
-**Logistic Regression**
-
-Logistic Regression is widely used in **binary classification problems**, especially in healthcare applications because it provides:
-
-* Good interpretability
-* Efficient training
-* Reliable classification performance
-
-### Model Performance
-
-| Metric            | Score |
-| ----------------- | ----- |
-| Training Accuracy | ~85%  |
-| Testing Accuracy  | ~82%  |
-
-*(Exact accuracy may vary depending on train-test split.)*
+- **End-to-end ML Workflow**: Includes data preprocessing, model training, and a serialized Logistic Regression model (`models/heart_model.pkl`).
+- **Professional Web UI**: A responsive, dark-mode web application built with HTML, CSS, and Flask.
+- **Client-Side History**: Automatically saves your past predictions to your browser's local storage for easy reference via a slide-out panel.
+- **Uptime Monitoring**: Includes a lightweight `/ping` route specifically designed for UptimeRobot / Uptime Kuma monitoring.
+- **Legacy Streamlit App**: The original Streamlit prototype is still available in the `src/` directory.
 
 ---
 
-# 📊 Dataset Information
+## 🧠 Model & Dataset
 
-Dataset: **Heart Disease Dataset**
+The system uses a **Logistic Regression** model trained on the UCI Heart Disease Dataset. 
 
-The dataset contains several medical attributes related to heart health.
+### Performance
+| Metric | Score |
+|---|---|
+| Training Accuracy | ~85% |
+| Testing Accuracy | ~82% |
 
-| Attribute               | Description                       |
-| ----------------------- | --------------------------------- |
-| Age                     | Age of the patient                |
-| Sex                     | Gender of the patient             |
-| Chest Pain Type         | Type of chest pain experienced    |
-| Resting Blood Pressure  | Blood pressure at rest            |
-| Cholesterol             | Serum cholesterol level           |
-| Fasting Blood Sugar     | Blood sugar level                 |
-| Resting ECG             | Electrocardiographic results      |
-| Max Heart Rate          | Maximum heart rate achieved       |
-| Exercise Induced Angina | Chest pain during exercise        |
-| Oldpeak                 | ST depression induced by exercise |
-| Slope                   | Slope of peak exercise ST segment |
-| CA                      | Number of major vessels colored   |
-| Thal                    | Blood disorder type               |
-
-### Target Variable
-
-| Value | Meaning                |
-| ----- | ---------------------- |
-| 0     | No Heart Disease       |
-| 1     | Heart Disease Detected |
+### Clinical Inputs Required
+The model evaluates the following 13 features:
+1. **Age** (years)
+2. **Sex** (1=Male, 0=Female)
+3. **Chest Pain Type** (0=Typical, 1=Atypical, 2=Non-anginal, 3=Asymptomatic)
+4. **Resting Blood Pressure** (mm Hg)
+5. **Serum Cholesterol** (mg/dL)
+6. **Fasting Blood Sugar** (> 120 mg/dL: 1=True, 0=False)
+7. **Resting ECG** (0=Normal, 1=ST-T Abnormality, 2=Left Ventricular Hypertrophy)
+8. **Max Heart Rate Achieved** (bpm)
+9. **Exercise Induced Angina** (1=Yes, 0=No)
+10. **ST Depression (Oldpeak)** (relative to rest)
+11. **ST Segment Slope** (0=Upsloping, 1=Flat, 2=Downsloping)
+12. **Major Vessels** (0-3 colored by fluoroscopy)
+13. **Thalassemia Type** (1=Normal, 2=Fixed Defect, 3=Reversible Defect)
 
 ---
 
-# ⚙️ Technologies Used
+## 📁 Project Structure
 
-The project uses the following technologies:
-
-* **Python**
-* **NumPy**
-* **Pandas**
-* **Scikit-Learn**
-* **Streamlit**
-
----
-
-# 📁 Project Structure
-
-```
-heart-disease-prediction-ml
-│
-├── dataset
-│   └── heart_disease_data.csv
-│
-├── models
+```text
+heart-disease-prediction-ml/
+├── flask_app/                 # Flask Web Application folder
+│   ├── templates/             # HTML Templates (index, result, error)
+│   ├── static/                # CSS and JS (including History panel logic)
+│   └── app.py                 # Main Flask application and API routes
+├── models/                    # Serialized Machine Learning models
 │   └── heart_model.pkl
-│
-├── notebook
-│   └── Heart_Disease_Prediction.ipynb
-│
-├── src
+├── dataset/                   # Raw CSV datasets
+├── notebook/                  # Jupyter notebooks for EDA
+├── src/                       # Legacy ML scripts and Streamlit app
 │   ├── train_model.py
 │   ├── predict.py
 │   └── app.py
-│
-├── screenshots
-│
-├── requirements.txt
-├── .gitignore
+├── UI.md                      # UI/UX design guidelines
+├── requirements.txt           # Python dependencies
 └── README.md
 ```
 
 ---
 
-# 🚀 Installation and Setup
+## 🚀 Installation & Setup
 
-Follow these steps to run the project locally.
+Follow these steps to run the application locally.
 
-## 1️⃣ Clone the Repository
-
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/meetgupta2274-code/Heart-Disease-Prediction-ML.git
-cd heart-disease-prediction-ml
+cd Heart-Disease-Prediction-ML
 ```
 
----
-
-## 2️⃣ Create Virtual Environment
-
-```bash
+### 2. Create and Activate a Virtual Environment
+**Windows:**
+```powershell
 python -m venv myenv
+.\myenv\Scripts\activate
 ```
-
-Activate environment
-
-Windows:
-
+**Mac/Linux:**
 ```bash
-myenv\Scripts\activate
-```
-
-Mac / Linux:
-
-```bash
+python3 -m venv myenv
 source myenv/bin/activate
 ```
 
----
-
-## 3️⃣ Install Dependencies
-
+### 3. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
 ---
 
-# 🏋️ Train the Model
+## 🌐 Running the Applications
 
-Run the training script:
+### Run the Flask Web App (Recommended)
+This launches the professional HTML/CSS interface.
+```bash
+python flask_app/app.py
+```
+*Open your browser to `http://127.0.0.1:5000`*
 
+### Run the Legacy Streamlit App
+If you wish to use the original rapid-prototype UI:
+```bash
+streamlit run src/app.py
+```
+*Open your browser to the URL provided in the terminal (usually `http://localhost:8501`)*
+
+### Retrain the Model (Optional)
+If you update the dataset in `dataset/heart_disease_data.csv`, you can retrain the model:
 ```bash
 python src/train_model.py
 ```
 
-This will:
+---
 
-* Train the Logistic Regression model
-* Save the trained model to
+## ☁️ Deployment (Render.com)
 
-```
-models/heart_model.pkl
-```
+The web application is fully configured for production deployment on Render.
 
-Training is required **only once unless the dataset changes**.
+1. Push your code to your GitHub repository.
+2. In the Render Dashboard, create a new **Web Service**.
+3. Connect your repository and configure it EXACTLY as follows:
+   - **Environment:** `Python 3`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn "flask_app.app:create_app()"`
+4. In the **Advanced** section, add an Environment Variable:
+   - **Key:** `PYTHONPATH`
+   - **Value:** `/opt/render/project/src`
+5. Click **Create Web Service**.
+
+### Setting up Uptime Monitoring
+Render's free tier spins down idle apps. To keep it awake, point a free service like [UptimeRobot](https://uptimerobot.com) to your app using the dedicated ping route:
+- **URL:** `https://your-app-name.onrender.com/ping`
+- **Method:** `HEAD` (or `GET`)
+- **Interval:** Every 14 minutes
 
 ---
 
-# 🔮 Run Prediction Script
+## 👨‍💻 Author
 
-To test predictions using Python:
-
-```bash
-python src/predict.py
-```
-
-The script will output whether the person **has heart disease or not**.
-
----
-
-# 🌐 Run the Web Application
-
-Start the Streamlit application:
-
-```bash
-streamlit run src/app.py
-```
-
-Open the app in your browser:
-
-```
-http://localhost:8501
-```
-
-The web interface allows users to input medical attributes and receive **instant predictions**.
-
----
-
-# 🖥️ Web Application Features
-
-The Streamlit web application provides:
-
-* User-friendly medical input form
-* Real-time heart disease prediction
-* Clear risk classification
-* Interactive interface
-
-Prediction Output Example:
-
-```
-⚠️ High Risk of Heart Disease
-```
-
-or
-
-```
-✅ No Heart Disease Detected
-```
-
----
-
-# 📦 Requirements
-
-Main dependencies used:
-
-* Python
-* NumPy
-* Pandas
-* Scikit-Learn
-* Streamlit
-
-Install using:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# 🔮 Future Improvements
-
-Potential improvements for this project include:
-
-* Hyperparameter tuning
-* Model comparison (Random Forest, XGBoost)
-* Model explainability (SHAP)
-* Visualization dashboard
-* Docker containerization
-* Cloud deployment
-
----
-
-# ☁️ Deployment Options
-
-The application can be deployed using:
-
-* **Streamlit Cloud**
-* **HuggingFace Spaces**
-* **AWS**
-* **Render**
-* **Docker**
-
----
-
-# 👨‍💻 Author
-
-**Meet Gupta**
-
-B.Tech Artificial Intelligence & Machine Learning
-Mumbai University
-
-GitHub:
-
-https://github.com/meetgupta2274-code
-
----
-
-# ⭐ Support
-
-If you found this project useful, please give it a **⭐ on GitHub**.
+**Meet Gupta**  
+B.Tech Artificial Intelligence & Machine Learning  
+Mumbai University  
+[GitHub Profile](https://github.com/meetgupta2274-code)
