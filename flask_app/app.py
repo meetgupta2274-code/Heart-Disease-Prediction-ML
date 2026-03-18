@@ -158,10 +158,17 @@ def create_app() -> Flask:
     # Routes
     # ------------------------------------------------------------------
 
-    @app.route("/", methods=["GET"])
+    @app.route("/", methods=["GET", "HEAD"])
     def index():
-        """Render the prediction form."""
+        """Render the prediction form. Accepts HEAD for uptime monitoring."""
+        if request.method == "HEAD":
+            return "", 200
         return render_template("index.html")
+
+    @app.route("/ping", methods=["GET", "HEAD"])
+    def ping():
+        """Uptime monitoring endpoint. Returns 200 OK."""
+        return jsonify({"status": "healthy"}), 200
 
     @app.route("/predict", methods=["POST"])
     def predict():
