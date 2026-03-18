@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Assessment | CardioScan{% endblock %}
+{% block meta_description %}Enter patient clinical data to predict heart disease risk using our AI model.{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     Page hero
+     ============================================================ -->
+<section class="page-hero">
+  <div class="hero-icon-wrap" aria-hidden="true">
+    <i class="ph ph-heartbeat hero-icon"></i>
+  </div>
+  <div class="hero-text">
+    <h1 class="hero-title">Heart Disease Risk Assessment</h1>
+    <p class="hero-subtitle">
+      Enter the patient's clinical measurements below. The model will analyze
+      the data and estimate the likelihood of heart disease.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     Validation error banner
+     ============================================================ -->
+{% if error %}
+<div class="alert alert--danger" role="alert" aria-live="assertive">
+  <i class="ph ph-warning-circle alert-icon" aria-hidden="true"></i>
+  <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<!-- ============================================================
+     Prediction form
+     ============================================================ -->
+<form
+  action="{{ url_for('predict') }}"
+  method="post"
+  novalidate
+  class="predict-form"
+  aria-label="Patient data input form"
+>
+
+  <!-- ---- Section header: Demographics ---- -->
+  <div class="form-section-header">
+    <i class="ph ph-user form-section-icon" aria-hidden="true"></i>
+    <h2 class="form-section-title">Patient Demographics</h2>
+  </div>
+
+  <div class="form-grid">
+
+    <!-- Age -->
+    <div class="form-group">
+      <label class="form-label" for="age">
+        <i class="ph ph-calendar-blank label-icon" aria-hidden="true"></i>
+        Age
+        <span class="form-hint">Years (1–120)</span>
+      </label>
+      <input
+        type="number"
+        id="age"
+        name="age"
+        class="form-input"
+        min="1"
+        max="120"
+        step="1"
+        placeholder="e.g. 57"
+        value="{{ form_data.age if form_data else '' }}"
+        required
+        aria-required="true"
+      />
+    </div>
+
+    <!-- Sex -->
+    <div class="form-group">
+      <label class="form-label" for="sex">
+        <i class="ph ph-gender-intersex label-icon" aria-hidden="true"></i>
+        Sex
+      </label>
+      <select id="sex" name="sex" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select sex</option>
+        <option value="1" {% if form_data and form_data.sex == '1' %}selected{% endif %}>Male</option>
+        <option value="0" {% if form_data and form_data.sex == '0' %}selected{% endif %}>Female</option>
+      </select>
+    </div>
+
+    <!-- Chest Pain Type -->
+    <div class="form-group form-group--wide">
+      <label class="form-label" for="cp">
+        <i class="ph ph-first-aid label-icon" aria-hidden="true"></i>
+        Chest Pain Type
+        <span class="form-hint">Type of angina experienced</span>
+      </label>
+      <select id="cp" name="cp" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select type</option>
+        <option value="0" {% if form_data and form_data.cp == '0' %}selected{% endif %}>0 — Typical Angina</option>
+        <option value="1" {% if form_data and form_data.cp == '1' %}selected{% endif %}>1 — Atypical Angina</option>
+        <option value="2" {% if form_data and form_data.cp == '2' %}selected{% endif %}>2 — Non-anginal Pain</option>
+        <option value="3" {% if form_data and form_data.cp == '3' %}selected{% endif %}>3 — Asymptomatic</option>
+      </select>
+    </div>
+
+  </div><!-- /form-grid -->
+
+  <!-- ---- Section header: Vitals ---- -->
+  <div class="form-section-header">
+    <i class="ph ph-activity form-section-icon" aria-hidden="true"></i>
+    <h2 class="form-section-title">Vitals &amp; Lab Results</h2>
+  </div>
+
+  <div class="form-grid">
+
+    <!-- Resting Blood Pressure -->
+    <div class="form-group">
+      <label class="form-label" for="trestbps">
+        <i class="ph ph-gauge label-icon" aria-hidden="true"></i>
+        Resting Blood Pressure
+        <span class="form-hint">mm Hg (50–250)</span>
+      </label>
+      <input
+        type="number"
+        id="trestbps"
+        name="trestbps"
+        class="form-input"
+        min="50"
+        max="250"
+        step="1"
+        placeholder="e.g. 130"
+        value="{{ form_data.trestbps if form_data else '' }}"
+        required
+        aria-required="true"
+      />
+    </div>
+
+    <!-- Cholesterol -->
+    <div class="form-group">
+      <label class="form-label" for="chol">
+        <i class="ph ph-drop label-icon" aria-hidden="true"></i>
+        Serum Cholesterol
+        <span class="form-hint">mg/dL (100–600)</span>
+      </label>
+      <input
+        type="number"
+        id="chol"
+        name="chol"
+        class="form-input"
+        min="100"
+        max="600"
+        step="1"
+        placeholder="e.g. 250"
+        value="{{ form_data.chol if form_data else '' }}"
+        required
+        aria-required="true"
+      />
+    </div>
+
+    <!-- Fasting Blood Sugar -->
+    <div class="form-group">
+      <label class="form-label" for="fbs">
+        <i class="ph ph-cookie label-icon" aria-hidden="true"></i>
+        Fasting Blood Sugar &gt; 120 mg/dL
+        <span class="form-hint">Higher than 120 mg/dL?</span>
+      </label>
+      <select id="fbs" name="fbs" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select</option>
+        <option value="0" {% if form_data and form_data.fbs == '0' %}selected{% endif %}>No</option>
+        <option value="1" {% if form_data and form_data.fbs == '1' %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+
+    <!-- Max Heart Rate -->
+    <div class="form-group">
+      <label class="form-label" for="thalach">
+        <i class="ph ph-heartbeat label-icon" aria-hidden="true"></i>
+        Max Heart Rate Achieved
+        <span class="form-hint">bpm (60–220)</span>
+      </label>
+      <input
+        type="number"
+        id="thalach"
+        name="thalach"
+        class="form-input"
+        min="60"
+        max="220"
+        step="1"
+        placeholder="e.g. 150"
+        value="{{ form_data.thalach if form_data else '' }}"
+        required
+        aria-required="true"
+      />
+    </div>
+
+  </div><!-- /form-grid -->
+
+  <!-- ---- Section header: ECG & Stress Data ---- -->
+  <div class="form-section-header">
+    <i class="ph ph-graph form-section-icon" aria-hidden="true"></i>
+    <h2 class="form-section-title">ECG &amp; Stress Test Data</h2>
+  </div>
+
+  <div class="form-grid">
+
+    <!-- Rest ECG -->
+    <div class="form-group form-group--wide">
+      <label class="form-label" for="restecg">
+        <i class="ph ph-pulse label-icon" aria-hidden="true"></i>
+        Resting ECG Result
+      </label>
+      <select id="restecg" name="restecg" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select result</option>
+        <option value="0" {% if form_data and form_data.restecg == '0' %}selected{% endif %}>0 — Normal</option>
+        <option value="1" {% if form_data and form_data.restecg == '1' %}selected{% endif %}>1 — ST-T Wave Abnormality</option>
+        <option value="2" {% if form_data and form_data.restecg == '2' %}selected{% endif %}>2 — Left Ventricular Hypertrophy</option>
+      </select>
+    </div>
+
+    <!-- Exercise-Induced Angina -->
+    <div class="form-group">
+      <label class="form-label" for="exang">
+        <i class="ph ph-person-simple-run label-icon" aria-hidden="true"></i>
+        Exercise-Induced Angina
+      </label>
+      <select id="exang" name="exang" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select</option>
+        <option value="0" {% if form_data and form_data.exang == '0' %}selected{% endif %}>No</option>
+        <option value="1" {% if form_data and form_data.exang == '1' %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+
+    <!-- ST Depression -->
+    <div class="form-group">
+      <label class="form-label" for="oldpeak">
+        <i class="ph ph-trend-down label-icon" aria-hidden="true"></i>
+        ST Depression (Oldpeak)
+        <span class="form-hint">Relative to rest (0.0–10.0)</span>
+      </label>
+      <input
+        type="number"
+        id="oldpeak"
+        name="oldpeak"
+        class="form-input"
+        min="0.0"
+        max="10.0"
+        step="0.1"
+        placeholder="e.g. 1.2"
+        value="{{ form_data.oldpeak if form_data else '' }}"
+        required
+        aria-required="true"
+      />
+    </div>
+
+    <!-- Slope -->
+    <div class="form-group">
+      <label class="form-label" for="slope">
+        <i class="ph ph-chart-line-up label-icon" aria-hidden="true"></i>
+        ST Segment Slope
+        <span class="form-hint">Peak exercise ST segment slope</span>
+      </label>
+      <select id="slope" name="slope" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select slope</option>
+        <option value="0" {% if form_data and form_data.slope == '0' %}selected{% endif %}>0 — Upsloping</option>
+        <option value="1" {% if form_data and form_data.slope == '1' %}selected{% endif %}>1 — Flat</option>
+        <option value="2" {% if form_data and form_data.slope == '2' %}selected{% endif %}>2 — Downsloping</option>
+      </select>
+    </div>
+
+  </div><!-- /form-grid -->
+
+  <!-- ---- Section header: Imaging ---- -->
+  <div class="form-section-header">
+    <i class="ph ph-scan form-section-icon" aria-hidden="true"></i>
+    <h2 class="form-section-title">Coronary Imaging</h2>
+  </div>
+
+  <div class="form-grid">
+
+    <!-- Major Vessels -->
+    <div class="form-group">
+      <label class="form-label" for="ca">
+        <i class="ph ph-tree-structure label-icon" aria-hidden="true"></i>
+        Major Vessels (Fluoroscopy)
+        <span class="form-hint">Number colored by fluoroscopy (0–3)</span>
+      </label>
+      <select id="ca" name="ca" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select count</option>
+        <option value="0" {% if form_data and form_data.ca == '0' %}selected{% endif %}>0</option>
+        <option value="1" {% if form_data and form_data.ca == '1' %}selected{% endif %}>1</option>
+        <option value="2" {% if form_data and form_data.ca == '2' %}selected{% endif %}>2</option>
+        <option value="3" {% if form_data and form_data.ca == '3' %}selected{% endif %}>3</option>
+      </select>
+    </div>
+
+    <!-- Thal -->
+    <div class="form-group">
+      <label class="form-label" for="thal">
+        <i class="ph ph-dna label-icon" aria-hidden="true"></i>
+        Thalassemia Type
+        <span class="form-hint">Blood disorder type</span>
+      </label>
+      <select id="thal" name="thal" class="form-select" required aria-required="true">
+        <option value="" disabled {% if not form_data %}selected{% endif %}>Select type</option>
+        <option value="1" {% if form_data and form_data.thal == '1' %}selected{% endif %}>1 — Normal</option>
+        <option value="2" {% if form_data and form_data.thal == '2' %}selected{% endif %}>2 — Fixed Defect</option>
+        <option value="3" {% if form_data and form_data.thal == '3' %}selected{% endif %}>3 — Reversible Defect</option>
+      </select>
+    </div>
+
+  </div><!-- /form-grid -->
+
+  <!-- ---- Submit ---- -->
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary btn--lg" id="submit-btn">
+      <i class="ph ph-magnifying-glass btn-icon" aria-hidden="true"></i>
+      Run Prediction
+    </button>
+    <button type="reset" class="btn btn--ghost">
+      <i class="ph ph-arrow-counter-clockwise btn-icon" aria-hidden="true"></i>
+      Clear Form
+    </button>
+  </div>
+
+</form>
+
+{% endblock %}

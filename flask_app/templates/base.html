@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Heart Disease Predictor{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}AI-powered heart disease risk prediction using clinical patient data.{% endblock %}" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js" defer></script>
+
+  <!-- App stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ============================================================
+       Navigation
+       ============================================================ -->
+  <header class="nav-header">
+    <div class="nav-inner container">
+      <a href="{{ url_for('index') }}" class="nav-brand" aria-label="Home">
+        <i class="ph ph-heartbeat nav-brand-icon" aria-hidden="true"></i>
+        <span class="nav-brand-text">CardioScan</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('index') }}" class="nav-link">
+          <i class="ph ph-clipboard-text" aria-hidden="true"></i>
+          Predict
+        </a>
+        <a
+          href="https://www.mayoclinic.org/diseases-conditions/heart-disease/symptoms-causes/syc-20353118"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link"
+        >
+          <i class="ph ph-info" aria-hidden="true"></i>
+          Learn More
+        </a>
+
+        <!-- History toggle button -->
+        <button
+          id="history-toggle"
+          class="nav-history-btn"
+          aria-label="Open prediction history"
+          aria-expanded="false"
+          aria-controls="history-panel"
+          title="Prediction History"
+        >
+          <i class="ph ph-clock-clockwise" aria-hidden="true"></i>
+          <span id="history-badge" class="history-nav-badge" hidden>0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       Main content
+       ============================================================ -->
+  <main class="main-content" id="main-content">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- ============================================================
+       Footer
+       ============================================================ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-text">
+        <i class="ph ph-shield-check footer-icon" aria-hidden="true"></i>
+        For informational purposes only. Not a substitute for professional medical advice.
+      </p>
+      <p class="footer-text footer-copy">
+        Logistic Regression model trained on the UCI Heart Disease dataset.
+      </p>
+    </div>
+  </footer>
+
+  {% block extra_scripts %}{% endblock %}
+
+  <!-- ============================================================
+       History overlay (backdrop)
+       ============================================================ -->
+  <div
+    id="history-overlay"
+    class="history-overlay"
+    aria-hidden="true"
+  ></div>
+
+  <!-- ============================================================
+       History side panel
+       ============================================================ -->
+  <aside
+    id="history-panel"
+    class="history-panel"
+    aria-label="Prediction history"
+    aria-hidden="true"
+    role="complementary"
+  >
+    <!-- Panel header -->
+    <div class="history-panel-header">
+      <div class="history-panel-title-wrap">
+        <i class="ph ph-clock-clockwise history-panel-title-icon" aria-hidden="true"></i>
+        <h2 class="history-panel-title">Past Predictions</h2>
+        <span id="history-count" class="history-count-chip"></span>
+      </div>
+      <div class="history-panel-actions">
+        <button
+          id="history-clear-btn"
+          class="history-clear-btn"
+          title="Clear all history"
+          aria-label="Clear all prediction history"
+        >
+          <i class="ph ph-trash" aria-hidden="true"></i>
+          Clear all
+        </button>
+        <button
+          id="history-panel-close"
+          class="history-close-btn"
+          aria-label="Close history panel"
+        >
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable record list -->
+    <div id="history-list" class="history-list" role="list" aria-live="polite">
+      <!-- Populated by history.js -->
+    </div>
+  </aside>
+
+  <!-- History JS (must load after DOM) -->
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+
+</body>
+</html>

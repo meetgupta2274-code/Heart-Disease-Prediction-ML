@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result | CardioScan{% endblock %}
+{% block meta_description %}Heart disease risk assessment result based on submitted patient clinical data.{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     Result hero card
+     ============================================================ -->
+<section class="result-hero {{ 'result-hero--danger' if risk else 'result-hero--success' }}" aria-live="polite">
+  <div class="result-icon-wrap {{ 'result-icon-wrap--danger' if risk else 'result-icon-wrap--success' }}" aria-hidden="true">
+    {% if risk %}
+      <i class="ph ph-warning-octagon result-icon"></i>
+    {% else %}
+      <i class="ph ph-check-circle result-icon"></i>
+    {% endif %}
+  </div>
+
+  <div class="result-text">
+    <p class="result-label {{ 'result-label--danger' if risk else 'result-label--success' }}">
+      {{ 'High Risk' if risk else 'Low Risk' }}
+    </p>
+    <h1 class="result-title">{{ label }}</h1>
+    <p class="result-description">
+      {% if risk %}
+        The model indicates elevated risk markers in the submitted data.
+        Please consult a qualified cardiologist for a thorough evaluation.
+      {% else %}
+        The submitted clinical profile does not indicate significant heart disease risk.
+        Maintain a healthy lifestyle and follow up with your physician regularly.
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     Disclaimer
+     ============================================================ -->
+<div class="alert alert--info" role="note">
+  <i class="ph ph-info alert-icon" aria-hidden="true"></i>
+  <span>
+    This prediction is based on a Logistic Regression model trained on the UCI Heart Disease dataset.
+    It is not a medical diagnosis. Always seek professional medical evaluation.
+  </span>
+</div>
+
+<!-- ============================================================
+     Input summary table
+     ============================================================ -->
+<section class="summary-section">
+  <div class="summary-header">
+    <i class="ph ph-list-bullets summary-header-icon" aria-hidden="true"></i>
+    <h2 class="summary-title">Submitted Patient Data</h2>
+  </div>
+
+  <div class="summary-grid">
+    {% for item in summary %}
+    <div class="summary-item">
+      <span class="summary-item-label">{{ item.label }}</span>
+      <span class="summary-item-value">{{ item.value }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ============================================================
+     Actions
+     ============================================================ -->
+<div class="form-actions">
+  <a href="{{ url_for('index') }}" class="btn btn--primary btn--lg">
+    <i class="ph ph-arrow-counter-clockwise btn-icon" aria-hidden="true"></i>
+    New Assessment
+  </a>
+</div>
+
+<!-- ============================================================
+     Prediction Data (for history.js)
+     ============================================================ -->
+<script id="prediction-data" type="application/json">
+  {{ prediction_data_json | safe }}
+</script>
+
+{% endblock %}
